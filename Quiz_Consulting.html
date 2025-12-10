@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>컨설팅 방법론 문제은행</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; }
+        .animate-fadeIn { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Scrollbar for better UX */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+
+    <div id="app" class="min-h-screen">
+        <!-- Content will be injected here by JavaScript -->
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 pointer-events-none transition-opacity duration-300 opacity-0">
+        <div class="bg-slate-800 text-white px-6 py-3 rounded-xl shadow-xl flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-yellow-400"></i>
+            <span id="notification-message" class="font-medium"></span>
+        </div>
+    </div>
+
+<script>
+    // --- Data ---
+    const rawQuizData = [
+        {
+            week: "1주차",
+            questions: [
+                {
+                    id: "1-1",
+                    type: "mcq",
+                    question: "다음 중 중소기업의 일반적인 특성이 아닌 것은?",
+                    options: ["① 환경변화에 대한 융통성이 크다", "② 조직이 간소하다", "③ 인적자원이 열세하다", "④ 원자재 구매가 유리하다"],
+                    answer: 3,
+                    explanation: "대기업의 대량생산체제에 비하여 중소기업은 소량생산을 하기 때문에, 원자재 구매시 대량구매에 따른 가격 할인을 받지 못하기 때문에 생산된 완제품의 가격 경쟁력에서 불리하다."
+                },
+                {
+                    id: "1-2",
+                    type: "subjective",
+                    question: "중소기업의 컨설팅이 필요한 이유는 무엇인가?",
+                    answer: "전문인력 부족 및 자체 문제해결 능력 미흡 보완",
+                    explanation: "중소기업의 경우는 대기업에 비해 상대적으로 전문인력이 부족하여 경영애로나 문제 발생시 또는 혁신활동을 추진할 경우에 자체적으로 문제를 해결할 수 있는 능력이 미흡하여 이를 보완할 수 있는 컨설팅의 적극적인 활용이 더욱 더 절실히 요구되는 상황이다."
+                }
+            ]
+        },
+        {
+            week: "2주차",
+            questions: [
+                {
+                    id: "2-1",
+                    type: "mcq",
+                    question: "다음 중 경영일반 기본진단체계의 분야가 아닌 것은?",
+                    options: ["① 경영자 능력", "② 사업 매력도", "③ 프로세스 운영", "④ 노사관계"],
+                    answer: 3,
+                    explanation: "노사관계는 HR 분야에서 진단하고 체크해야 하는 분야이다."
+                },
+                {
+                    id: "2-2",
+                    type: "mcq",
+                    question: "다음 중 HR 분야에 기본진단에서의 체크내용이 아닌 것은?",
+                    options: ["① 채용, 승진 등 인사관리 기본정책은 확립되어 있는가?", "② 직무분장은 명확하고 실무상 혼란은 없는가?", "③ 조직원의 사기는 높고, 목표 달성을 위한 정열과 집념은 높은가?", "④ 경영전략에 근거한 인원계획이 수립 및 운영되고 있는가?"],
+                    answer: 2,
+                    explanation: "③의 체크내용(조직원의 사기 등)은 경영일반에서 조직문화 분야에 대한 체크내용이다."
+                },
+                {
+                    id: "2-3",
+                    type: "subjective",
+                    question: "기본진단 결과와 종합평가를 통한 중소기업 컨설팅 수요 도출 절차에 대하여 설명하시오.",
+                    answer: "기본진단 결과 종합 -> 비교 평가 -> 수요 분야 결정",
+                    explanation: "1) 분야별 기본진단 결과와 종합: 5개 분야 평균점수 도출 (경영일반 제외). 2) 분야별 기본 진단 결과의 비교 평가: 하위 2개 분야 도출 및 공감대 확보. 3) 컨설팅 수요 분야의 결정: 핵심 1개 분야 선정."
+                }
+            ]
+        },
+        {
+            week: "3주차",
+            questions: [
+                {
+                    id: "3-1",
+                    type: "mcq",
+                    question: "다음 중 경영전략 심층진단체계의 분야가 아닌 것은?",
+                    options: ["① 중장기 비전 및 경영전략", "② 성과평가제도", "③ 신규개발 전략", "④ 해외진출 또는 글로벌 전략"],
+                    answer: 1,
+                    explanation: "성과평가제도는 HR 분야에서 진단하고 체크해야 하는 분야이다."
+                },
+                {
+                    id: "3-2",
+                    type: "mcq",
+                    question: "다음 중 재무 분야 심층진단에서의 체크내용이 아닌 것은?",
+                    options: ["① 재무관리와 관계된 조직, 책임과 역할, 활동, 정책 등이 명확히 정의되어 있는가?", "② 현재의 비용과 지출에 대한 현황파악이 되어 있는가?", "③ 회계에 대한 내부통제가 적절하게 수행되는가?", "④ 중장기 재무전략이 수립되어 있으며, 내용은 적절한 수준인가?"],
+                    answer: 2,
+                    explanation: "③ 회계에 대한 내부통제가 적절하게 수행되는가? 는 재무분야 기본진단에서의 체크내용이다."
+                }
+            ]
+        },
+        {
+            week: "4주차",
+            questions: [
+                {
+                    id: "4-1",
+                    type: "subjective",
+                    question: "비전이란 무엇인가?",
+                    answer: "미래에 대한 합의, 도달할 수 있는 담대한 목표",
+                    explanation: "비전이란 미래에 대한 합의이며, 사업을 효과적으로 수행하기 위한 목표나 지침으로서 꿈과 같이 보이지만 노력을 통해 도달할 수 있는 담대한 목표를 의미함."
+                },
+                {
+                    id: "4-2",
+                    type: "mcq",
+                    question: "다음 중 효과적인 비전의 특징이 아닌 것은?",
+                    options: ["① 상상할 수 있는 것이어야 한다.", "② 임직원이 원하는 것이어야 한다.", "③ 구체적이어야 한다.", "④ 쉽게 전파될 수 있어야 한다."],
+                    answer: 1,
+                    explanation: "비전은 '모두'가 원하는 것이어야 한다. 즉 회사에 이해관계를 갖고 있는 종업원, 고객, 주주 및 기타 사람들의 장기적 이익을 대변해야 한다."
+                },
+                {
+                    id: "4-3",
+                    type: "mcq",
+                    question: "다음 중 중장기 비전 설정 단계에서의 컨설팅 도구가 아닌 것은?",
+                    options: ["① 비전 Workshop 진행계획표", "② 성공적 비전 수립 방침", "③ 비전 검토 Checklist", "④ 비전체계도"],
+                    answer: 3,
+                    explanation: "비전체계도는 '중장기 비전 실행계획 수립 단계'에서 필요한 컨설팅 도구이다."
+                }
+            ]
+        },
+        {
+            week: "5주차",
+            questions: [
+                {
+                    id: "5-1",
+                    type: "subjective",
+                    question: "신규사업 개발의 필요성에 대하여 설명하시오.",
+                    answer: "수명주기 대응, 소비자 니즈 변화, 위험 분산, 경쟁 예방 등",
+                    explanation: "1) 사업 Life Cycle 대응, 2) 소비자 Need 변화, 3) 포트폴리오 다각화를 통한 위험 분산, 4) 경쟁 예방 및 경쟁력 강화, 5) 고유자산/핵심역량 강화 및 차별적 경쟁력 유지."
+                },
+                {
+                    id: "5-2",
+                    type: "mcq",
+                    question: "다음 중 신규사업 추진 체계 정비 단계에서의 컨설팅 도구가 아닌 것은?",
+                    options: ["① 신규사업 개발 준비도 분석 양식", "② 경영층 인터뷰 양식", "③ 핵심역량분석 양식", "④ 신규사업 개발원칙 도출 양식"],
+                    answer: 2,
+                    explanation: "핵심역량분석 양식은 '신규사업 전략 수립 단계'에서의 컨설팅 도구이다."
+                }
+            ]
+        },
+        {
+            week: "6주차",
+            questions: [
+                {
+                    id: "6-1",
+                    type: "mcq",
+                    question: "다음 중 글로벌 전략의 핵심 구성요소의 설명으로 틀린 것은?",
+                    options: ["① 시장 참여: 사업을 수행하는 국가 선택", "② 제품 및 서비스: 서로 다른 국가에 동일한 제품과 서비스를 공급하는 정도", "③ 부가가치활동의 입지: 각 나라에서의 경쟁전략을 전 세계적인 경쟁전략의 부분으로 구사하는 정도", "④ 마케팅: 서로 다른 나라에서 수행되는 사업에서 같은 브랜드, 광고 등을 사용하는 정도"],
+                    answer: 2,
+                    explanation: "부가가치활동의 입지는 가치사슬을 구성하는 활동을 수행하는 입지 선택을 말한다. 보기 ③의 설명은 '경쟁적 행동' 구성요소에 대한 설명이다."
+                },
+                {
+                    id: "6-2",
+                    type: "mcq",
+                    question: "다음 중 글로벌 참여산업 및 시장분석 단계에서의 컨설팅 활용 도구가 아닌 것은?",
+                    options: ["① 글로벌 참여시장 구조분석 양식", "② 글로벌 참여시장 가치사슬 분석 양식", "③ 글로벌 경쟁기업 분석 양식", "④ 진출유망국가 평가 양식"],
+                    answer: 3,
+                    explanation: "진출유망국가 평가 양식은 '해외진출 유망시장 평가 단계'에서의 컨설팅 활용 도구이다."
+                }
+            ]
+        },
+        {
+            week: "7주차",
+            questions: [
+                {
+                    id: "7-1",
+                    type: "mcq",
+                    question: "다음 중 재무프로세스 혁신의 핵심요소로 볼 수 없는 것은?",
+                    options: ["① 품질", "② 스피드", "③ 비용", "④ 고객"],
+                    answer: 3,
+                    explanation: "고객은 재무프로세스 혁신의 핵심요소라기보다는 재무프로세스 혁신을 통해 만족시켜야 할 대상(목표)이다."
+                },
+                {
+                    id: "7-2",
+                    type: "mcq",
+                    question: "다음 중 재무위험관리의 컨설팅 절차 중 리스크 평가 요소로 볼 수 없는 것은?",
+                    options: ["① 가용성", "② 발생 가능성", "③ 통제 수준", "④ 영향도"],
+                    answer: 0,
+                    explanation: "가용성은 핵심 리스크 지표를 평가하는 기준의 하나이다. 리스크 평가 요소는 발생 가능성, 통제 수준, 영향도 등이다."
+                }
+            ]
+        },
+        {
+            week: "9-10주차",
+            questions: [
+                {
+                    id: "9-1",
+                    type: "mcq",
+                    question: "다음 중 설계 품질단계에 해당하지 않는 것은?",
+                    options: ["① 제품기획", "② 제품설계", "③ 공정설계", "④ 생산"],
+                    answer: 3,
+                    explanation: "생산은 기업활동의 단계 중 '제조품질단계'에 해당한다."
+                },
+                {
+                    id: "9-2",
+                    type: "mcq",
+                    question: "다음 중 품질관리 컨설팅 세부절차 중 두 번째 단계인 품질관리 개선요소 파악 단계에서의 컨설팅 활용도구가 아닌 것은?",
+                    options: ["① 품질관리 개선 기본도구", "② 품질관리 신 7가지 도구", "③ 품질관리 개선요소 분석 관점", "④ 품질관리 개선 절차"],
+                    answer: 1,
+                    explanation: "품질관리 신 7가지 도구는 세 번째 단계인 '품질관리 개선활동 실시 단계'에서의 컨설팅 활용도구이다."
+                },
+                {
+                    id: "9-3",
+                    type: "mcq",
+                    question: "다음 중 현장관리의 기본원칙에 해당하지 않는 것은?",
+                    options: ["① 표준화", "② 단순화", "③ 내구화", "④ 전문화"],
+                    answer: 2,
+                    explanation: "내구화는 품질의 특성으로 기술적 또는 경제적 측면에서의 제품의 수명을 말한다. (3S 1S: 표준화, 단순화, 전문화)"
+                },
+                {
+                    id: "9-4",
+                    type: "mcq",
+                    question: "다음 중 현장관리 컨설팅 세부절차 중 세 번째 단계인 현장개선 활동실시 단계에서의 컨설팅 활용도구가 아닌 것은?",
+                    options: ["① 생산현장 개선 Frame work", "② JIT를 활용한 설비배치", "③ 현장 작업관리 매뉴얼", "④ 5S 활동"],
+                    answer: 0,
+                    explanation: "생산현장 개선 Frame work는 두 번째 단계인 '현장개선 요소파악 단계'에서의 컨설팅 활용도구이다."
+                }
+            ]
+        },
+        {
+            week: "11-12주차",
+            questions: [
+                {
+                    id: "11-1",
+                    type: "mcq",
+                    question: "다음 중 조직구조의 일반적 추세에서의 조직현상과 요구되는 조직특성이 잘못 연결된 것은?",
+                    options: ["① 조직구조의 복잡화 -> 자율적이고 유연한 조직", "② 부문간의 높은 장벽 -> 조직간 네트워크 관리", "③ 단순 반복적 직무 -> 분권화", "④ 스탭 통제기능 강화 -> 계층단축/스탭의 축소"],
+                    answer: 3,
+                    explanation: "스탭 통제기능 강화에 요구되는 조직특성은 '지속적 학습능력'이며, 계층단축/스탭의 축소의 조직특성은 인적자원 관련 현상에 요구되는 것이다."
+                },
+                {
+                    id: "11-2",
+                    type: "mcq",
+                    question: "다음의 직무분석의 기본 용어 중 작업의 종류와 수준이 유사한 직위들의 집단을 무엇이라고 하는가?",
+                    options: ["① 직군", "② 직종", "③ 직무", "④ 직위"],
+                    answer: 2,
+                    explanation: "직군: 유사한 과업을 내포한 직무의 집단. 직종: 전문성에 따른 특정 임무의 집합. 직위: 특정 개인에게 부여된 과업."
+                }
+            ]
+        },
+        {
+            week: "13-14주차",
+            questions: [
+                {
+                    id: "13-1",
+                    type: "mcq",
+                    question: "다음 중 고객만족경영의 핵심요소로 볼 수 없는 것은?",
+                    options: ["① 상품", "② 서비스", "③ 기업이미지", "④ 보상"],
+                    answer: 3,
+                    explanation: "보상은 성과평가의 기본 프레임 중 하나이다."
+                },
+                {
+                    id: "13-2",
+                    type: "mcq",
+                    question: "다음 중 마케팅 전략의 마케팅 컨셉트에서 고객중심적 개념으로 볼 수 없는 것은?",
+                    options: ["① 어느 기업도 전체시장의 모든 고객을 만족시키는 것은 불가능", "② 상품이 아니라 고객을 사랑하여야 함", "③ 고객의 취향에 상품을 맞추어야 함", "④ 만족한 고객보다 불만족한 고객이 더 중요함"],
+                    answer: 0,
+                    explanation: "①은 시장중심적 개념이다."
+                }
+            ]
+        },
+        {
+            week: "15주차",
+            questions: [
+                {
+                    id: "15-1",
+                    type: "mcq",
+                    question: "다음의 컨설팅 만족도 평가 설문 항목 중 컨설팅사 관계 만족도의 평가항목으로 볼 수 없는 것은?",
+                    options: ["① 컨설팅 수행을 위해 선정한 컨설팅사의 관계에 대해 만족하고 있다.", "② 컨설팅사는 컨설팅의 목표 달성을 위해 인적, 물적 지원을 충분히 하였다.", "③ 컨설팅을 수행한 컨설턴트의 능력은 충분하였다.", "④ 컨설팅사의 태도 및 응대는 항상 친절하였고 전문적이었다."],
+                    answer: 2,
+                    explanation: "③은 '컨설팅서비스 역량 만족도'에 대한 평가항목이다."
+                },
+                {
+                    id: "15-2",
+                    type: "mcq",
+                    question: "다음의 컨설팅 품질 평가 설문 항목 중 확신성의 평가항목으로 볼 수 없는 것은?",
+                    options: ["① 컨설팅 수행 시 최신의 선진 컨설팅 도구와 기법을 사용하였다.", "② 컨설턴트에게 안심하고 컨설팅 수행업무를 맡길 수 있었다.", "③ 컨설턴트는 전문분야에 지식을 가지고 있는 등 전문성을 보유하고 있었다.", "④ 컨설팅 추진 시 안정적인 운영과 성과에 대한 확신이 들었다."],
+                    answer: 0,
+                    explanation: "①은 컨설팅 품질 중 '유형성'에 대한 평가항목이다."
+                }
+            ]
+        }
+    ];
+
+    // --- State Management ---
+    const state = {
+        selectedWeeks: [],
+        currentStep: 'selection', // selection, quiz, results
+        answers: {}, // { questionId: optionIndex (int) OR text (string) }
+        showExplanation: {}, // { questionId: boolean }
+        subjectiveScores: {}, // { questionId: boolean (true=correct, false=incorrect) }
+        isRetryMode: false,
+        quizSet: []
+    };
+
+    // --- Logic Functions ---
+
+    function getStats() {
+        if (state.quizSet.length === 0) return { score: 0, total: 0, correct: 0 };
+        
+        let totalCount = state.quizSet.length;
+        let correctCount = 0;
+
+        state.quizSet.forEach(q => {
+            if (q.type === 'mcq') {
+                if (state.answers[q.id] === q.answer) {
+                    correctCount++;
+                }
+            } else if (q.type === 'subjective') {
+                if (state.subjectiveScores[q.id] === true) {
+                    correctCount++;
+                }
+            }
+        });
+
+        return {
+            total: totalCount,
+            correct: correctCount,
+            score: totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0
+        };
+    }
+
+    const Actions = {
+        toggleWeek: (week) => {
+            if (state.selectedWeeks.includes(week)) {
+                state.selectedWeeks = state.selectedWeeks.filter(w => w !== week);
+            } else {
+                state.selectedWeeks.push(week);
+            }
+            render();
+        },
+
+        selectAll: () => {
+            if (state.selectedWeeks.length === rawQuizData.length) {
+                state.selectedWeeks = [];
+            } else {
+                state.selectedWeeks = rawQuizData.map(d => d.week);
+            }
+            render();
+        },
+
+        startQuiz: () => {
+            if (state.selectedWeeks.length === 0) return;
+            
+            // Generate Quiz Set
+            const newSet = rawQuizData
+                .filter(d => state.selectedWeeks.includes(d.week))
+                .flatMap(d => d.questions.map(q => ({...q, week: d.week})));
+            
+            state.quizSet = newSet;
+            state.answers = {};
+            state.showExplanation = {};
+            state.subjectiveScores = {};
+            state.isRetryMode = false;
+            state.currentStep = 'quiz';
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+            render();
+        },
+
+        handleAnswer: (qId, optionIdx) => {
+            state.answers[qId] = optionIdx;
+            render();
+        },
+        
+        handleSubjectiveInput: (qId, text) => {
+            state.answers[qId] = text;
+            // Don't re-render on every keystroke to keep focus, just update state
+            // Re-render only needed if UI depends on it instantly, but textarea keeps its own value usually
+        },
+
+        gradeSubjective: (qId, isCorrect) => {
+            state.subjectiveScores[qId] = isCorrect;
+            render();
+        },
+
+        toggleExplanation: (qId) => {
+            state.showExplanation[qId] = !state.showExplanation[qId];
+            render();
+        },
+
+        finishQuiz: () => {
+            // Check if there are ungraded subjective questions
+            const ungradedSubjective = state.quizSet.filter(q => 
+                q.type === 'subjective' && 
+                state.subjectiveScores[q.id] === undefined
+            );
+
+            if (ungradedSubjective.length > 0) {
+                 if(!confirm(`아직 자가 채점을 하지 않은 주관식 문제가 ${ungradedSubjective.length}개 있습니다.\n이대로 제출하면 오답 처리됩니다.\n계속하시겠습니까?`)) {
+                     return;
+                 }
+            }
+
+            state.currentStep = 'results';
+            window.scrollTo(0, 0);
+            render();
+        },
+
+        retryWrongAnswers: () => {
+             // Filter wrong answers
+            const wrongQuestions = state.quizSet.filter(q => {
+                if (q.type === 'mcq') return state.answers[q.id] !== q.answer;
+                if (q.type === 'subjective') return state.subjectiveScores[q.id] !== true;
+                return false;
+            });
+
+            if (wrongQuestions.length === 0) {
+                showNotification("틀린 문제가 없습니다!");
+                return;
+            }
+
+            state.quizSet = wrongQuestions;
+            // Reset state for retry
+            // Keep subjective text? Maybe clear it to force re-answering. Let's clear.
+            state.answers = {};
+            state.showExplanation = {};
+            state.subjectiveScores = {};
+            state.isRetryMode = true;
+            state.currentStep = 'quiz';
+            window.scrollTo(0, 0);
+            render();
+        },
+
+        resetAll: () => {
+            state.currentStep = 'selection';
+            state.selectedWeeks = [];
+            state.answers = {};
+            state.showExplanation = {};
+            state.subjectiveScores = {};
+            state.isRetryMode = false;
+            state.quizSet = [];
+            render();
+        },
+
+        backToSelection: () => {
+            if(confirm('퀴즈를 종료하고 선택 화면으로 돌아가시겠습니까?')) {
+                state.currentStep = 'selection';
+                state.quizSet = [];
+                state.answers = {};
+                state.subjectiveScores = {};
+                render();
+            }
+        }
+    };
+
+    // --- UI Utilities ---
+    function showNotification(msg) {
+        const el = document.getElementById('notification-container');
+        const msgEl = document.getElementById('notification-message');
+        msgEl.innerText = msg;
+        el.classList.remove('opacity-0');
+        setTimeout(() => {
+            el.classList.add('opacity-0');
+        }, 2000);
+    }
+
+    // --- Render Functions ---
+
+    function renderSelection() {
+        const isAllSelected = state.selectedWeeks.length === rawQuizData.length;
+        
+        return `
+            <div class="max-w-2xl mx-auto p-6 bg-white shadow-xl rounded-2xl min-h-screen my-4 md:my-8 animate-fadeIn">
+                <header class="mb-8 text-center">
+                    <h1 class="text-3xl font-bold text-slate-800 flex items-center justify-center gap-3">
+                        <i data-lucide="book-open" class="w-8 h-8 text-blue-600"></i>
+                        컨설팅 방법론 문제은행
+                    </h1>
+                    <p class="text-slate-500 mt-2">학습할 주차를 선택(복수 가능)하여 퀴즈를 시작하세요.</p>
+                </header>
+
+                <div class="bg-blue-50 p-4 rounded-xl mb-6 flex justify-between items-center">
+                    <span class="font-medium text-blue-800">
+                        ${state.selectedWeeks.length}개 주차 선택됨
+                    </span>
+                    <button 
+                        onclick="Actions.selectAll()"
+                        class="flex items-center gap-2 text-sm bg-white px-3 py-1.5 rounded-lg border border-blue-200 hover:bg-blue-100 transition-colors text-blue-700 font-medium"
+                    >
+                        <i data-lucide="${isAllSelected ? 'check-square' : 'square'}" class="w-4 h-4"></i>
+                        전체 선택
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
+                    ${rawQuizData.map(data => {
+                        const isSelected = state.selectedWeeks.includes(data.week);
+                        return `
+                            <button
+                                onclick="Actions.toggleWeek('${data.week}')"
+                                class="p-4 rounded-xl border-2 transition-all duration-200 flex items-center justify-center text-lg font-medium
+                                ${isSelected 
+                                    ? 'border-blue-500 bg-blue-500 text-white shadow-md transform scale-105' 
+                                    : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-slate-50'
+                                }"
+                            >
+                                ${data.week}
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+
+                <button
+                    onclick="Actions.startQuiz()"
+                    ${state.selectedWeeks.length === 0 ? 'disabled' : ''}
+                    class="w-full py-4 bg-slate-800 text-white rounded-xl text-xl font-bold hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-lg flex items-center justify-center gap-2"
+                >
+                    문제 풀기 시작 <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                </button>
+            </div>
+        `;
+    }
+
+    function renderQuiz() {
+        const answeredCount = Object.keys(state.answers).length;
+        const totalCount = state.quizSet.length;
+        // Progress bar calculation could be better but simplified here
+        const progress = Math.round((answeredCount / totalCount) * 100);
+
+        return `
+            <div class="max-w-3xl mx-auto p-4 md:p-8 bg-slate-50 min-h-screen">
+                <!-- Sticky Header -->
+                <div class="bg-white p-4 rounded-xl shadow-sm mb-6 flex justify-between items-center sticky top-4 z-10 border border-slate-200/60 backdrop-blur-md bg-white/90">
+                    <div class="flex items-center gap-3">
+                        <button onclick="Actions.backToSelection()" class="text-slate-400 hover:text-slate-600">
+                            <i data-lucide="x-circle" class="w-6 h-6"></i>
+                        </button>
+                        <span class="font-bold text-slate-700 text-lg">
+                            ${state.isRetryMode ? '오답 다시 풀기' : '실전 모의고사'}
+                        </span>
+                    </div>
+                    <div class="text-sm font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                         ${totalCount}문제 중 ${answeredCount}문제 진행 중
+                    </div>
+                </div>
+
+                <!-- Questions List -->
+                <div class="space-y-8 pb-20">
+                    ${state.quizSet.map((q, index) => {
+                        const showExp = state.showExplanation[q.id];
+
+                        // Options Render
+                        let inputHtml = '';
+                        if (q.type === 'mcq') {
+                            inputHtml = `<div class="space-y-3">
+                                ${q.options.map((option, optIdx) => {
+                                    const isSelected = state.answers[q.id] === optIdx;
+                                    return `
+                                        <button
+                                            onclick="Actions.handleAnswer('${q.id}', ${optIdx})"
+                                            class="w-full text-left p-4 rounded-xl border-2 transition-all flex items-center justify-between group
+                                            ${isSelected 
+                                                ? 'border-blue-500 bg-blue-50 text-blue-800' 
+                                                : 'border-slate-100 hover:border-blue-200 hover:bg-slate-50 text-slate-600'
+                                            }"
+                                        >
+                                            <span>${option}</span>
+                                            ${isSelected ? `<i data-lucide="check-circle" class="w-5 h-5 text-blue-500"></i>` : ''}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>`;
+                        } else {
+                            // Subjective Input
+                            const userText = state.answers[q.id] || '';
+                            inputHtml = `
+                                <div class="space-y-2">
+                                    <label class="block text-sm font-semibold text-slate-600">답안 입력</label>
+                                    <textarea 
+                                        class="w-full p-4 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-0 transition-colors bg-white resize-y min-h-[100px]"
+                                        placeholder="이곳에 답안을 작성하세요..."
+                                        oninput="Actions.handleSubjectiveInput('${q.id}', this.value)"
+                                    >${userText}</textarea>
+                                </div>
+                            `;
+                        }
+
+                        // Explanation & Grading Render
+                        let explanationHtml = '';
+                        if (showExp) {
+                            let gradingHtml = '';
+                            if (q.type === 'subjective') {
+                                const score = state.subjectiveScores[q.id];
+                                gradingHtml = `
+                                    <div class="mt-6 pt-4 border-t border-green-200">
+                                        <p class="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+                                            <i data-lucide="check-square" class="w-4 h-4"></i> 자가 채점
+                                            <span class="text-xs font-normal text-slate-500">(본인의 답과 정답을 비교하여 체크해주세요)</span>
+                                        </p>
+                                        <div class="flex gap-3">
+                                            <button 
+                                                onclick="Actions.gradeSubjective('${q.id}', true)"
+                                                class="flex-1 py-2 rounded-lg border-2 font-bold transition-colors flex items-center justify-center gap-2
+                                                ${score === true ? 'bg-green-500 text-white border-green-500' : 'bg-white text-slate-400 border-slate-200 hover:border-green-300'}"
+                                            >
+                                                <i data-lucide="circle" class="w-4 h-4"></i> 정답 인정
+                                            </button>
+                                            <button 
+                                                onclick="Actions.gradeSubjective('${q.id}', false)"
+                                                class="flex-1 py-2 rounded-lg border-2 font-bold transition-colors flex items-center justify-center gap-2
+                                                ${score === false ? 'bg-red-500 text-white border-red-500' : 'bg-white text-slate-400 border-slate-200 hover:border-red-300'}"
+                                            >
+                                                <i data-lucide="x" class="w-4 h-4"></i> 오답
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+
+                            explanationHtml = `
+                                <div class="mt-4 p-4 bg-green-50 rounded-xl border border-green-100 animate-fadeIn">
+                                    <div class="mb-4">
+                                        <span class="font-bold text-green-700 mr-2 block mb-1">정답:</span>
+                                        <span class="text-slate-800 font-medium block bg-white/50 p-2 rounded border border-green-100/50">
+                                            ${q.type === 'mcq' ? q.options[q.answer] : q.answer}
+                                        </span>
+                                    </div>
+                                    <div class="text-slate-600 text-sm leading-relaxed">
+                                        <span class="font-bold text-green-700 mr-2">해설:</span>
+                                        ${q.explanation}
+                                    </div>
+                                    ${gradingHtml}
+                                </div>
+                            `;
+                        }
+
+                        return `
+                            <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                                <div class="flex justify-between items-start mb-4">
+                                    <span class="inline-block bg-slate-100 text-slate-600 text-xs font-bold px-2 py-1 rounded uppercase tracking-wider mb-2">
+                                        ${q.week}
+                                    </span>
+                                    ${q.type === 'subjective' ? `
+                                        <span class="inline-block bg-purple-100 text-purple-700 text-xs font-bold px-2 py-1 rounded mb-2">
+                                            주관식
+                                        </span>
+                                    ` : ''}
+                                </div>
+                                
+                                <h3 class="text-xl font-bold text-slate-800 mb-6 leading-relaxed">
+                                    <span class="text-blue-500 mr-2">Q${index + 1}.</span>
+                                    ${q.question}
+                                </h3>
+
+                                ${inputHtml}
+
+                                <div class="mt-6 pt-6 border-t border-slate-100">
+                                    <button
+                                        onclick="Actions.toggleExplanation('${q.id}')"
+                                        class="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-blue-600 transition-colors"
+                                    >
+                                        ${showExp ? '정답 및 해설 숨기기' : '정답 및 해설 확인'}
+                                        <i data-lucide="${showExp ? 'chevron-down' : 'chevron-right'}" class="w-4 h-4"></i>
+                                    </button>
+                                    ${explanationHtml}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                <div class="fixed bottom-0 left-0 right-0 p-4 bg-white/80 backdrop-blur-md border-t border-slate-200 flex justify-center">
+                    <button
+                        onclick="Actions.finishQuiz()"
+                        class="w-full max-w-md bg-slate-800 text-white py-3.5 rounded-xl font-bold text-lg hover:bg-slate-700 shadow-lg transition-transform active:scale-95"
+                    >
+                        ${state.isRetryMode ? '재학습 완료' : '결과 확인하기'}
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderResults() {
+        const stats = getStats();
+
+        // Details Render
+        const detailsHtml = state.quizSet.map((q, idx) => {
+            let isCorrect = false;
+            let userAnsDisplay = '';
+            let correctAnsDisplay = '';
+
+            if (q.type === 'mcq') {
+                isCorrect = state.answers[q.id] === q.answer;
+                userAnsDisplay = state.answers[q.id] !== undefined ? q.options[state.answers[q.id]] : '선택안함';
+                correctAnsDisplay = q.options[q.answer];
+            } else {
+                isCorrect = state.subjectiveScores[q.id] === true;
+                userAnsDisplay = state.answers[q.id] || '입력안함';
+                correctAnsDisplay = q.answer;
+            }
+
+            return `
+                <div class="p-4 rounded-xl border flex flex-col gap-3 ${isCorrect ? 'bg-white border-slate-100' : 'bg-red-50 border-red-100'}">
+                    <div class="flex items-start gap-3">
+                        <div class="shrink-0 mt-0.5">
+                            <i data-lucide="${isCorrect ? 'check-circle' : 'x-circle'}" class="w-5 h-5 ${isCorrect ? 'text-green-500' : 'text-red-500'}"></i>
+                        </div>
+                        <div class="w-full">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="text-xs text-slate-500 font-semibold mb-1">${q.week}</div>
+                                    <div class="text-sm font-medium ${isCorrect ? 'text-slate-700' : 'text-red-800'}">
+                                        Q${idx+1}. ${q.question}
+                                    </div>
+                                </div>
+                                ${q.type === 'subjective' ? `
+                                    <div class="flex gap-2 shrink-0 ml-2">
+                                        <button onclick="Actions.gradeSubjective('${q.id}', true); render();" 
+                                            class="p-1 rounded border ${state.subjectiveScores[q.id] === true ? 'bg-green-100 border-green-300 text-green-700' : 'bg-white border-slate-200 text-slate-300'}" title="정답 처리">
+                                            <i data-lucide="circle" class="w-4 h-4"></i>
+                                        </button>
+                                        <button onclick="Actions.gradeSubjective('${q.id}', false); render();" 
+                                            class="p-1 rounded border ${state.subjectiveScores[q.id] !== true ? 'bg-red-100 border-red-300 text-red-700' : 'bg-white border-slate-200 text-slate-300'}" title="오답 처리">
+                                            <i data-lucide="x" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            
+                            ${!isCorrect || q.type === 'subjective' ? `
+                                 <div class="text-xs text-slate-600 mt-3 bg-white/60 p-3 rounded border border-slate-100">
+                                    <div class="mb-1"><span class="font-bold text-slate-500">내 답:</span> ${userAnsDisplay}</div>
+                                    <div><span class="font-bold text-green-600">정답:</span> ${correctAnsDisplay}</div>
+                                 </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        return `
+            <div class="max-w-2xl mx-auto p-6 bg-white min-h-screen animate-fadeIn">
+                <div class="text-center py-10">
+                    <div class="inline-flex items-center justify-center w-24 h-24 bg-blue-100 rounded-full mb-6 relative">
+                        <i data-lucide="bar-chart-2" class="w-12 h-12 text-blue-600"></i>
+                        <div class="absolute -bottom-2 -right-2 bg-yellow-400 text-yellow-900 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                            ${stats.score}점
+                        </div>
+                    </div>
+                    <h2 class="text-3xl font-bold text-slate-800 mb-2">학습 완료!</h2>
+                    <p class="text-slate-500 mb-8">
+                        총 ${stats.total}문제 중 <span class="text-blue-600 font-bold">${stats.correct}</span>문제를 맞추셨습니다.
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-4 mb-8">
+                        <button 
+                            onclick="Actions.retryWrongAnswers()"
+                            class="p-4 rounded-xl border-2 border-red-100 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-200 transition-colors flex flex-col items-center justify-center gap-2"
+                        >
+                            <i data-lucide="refresh-cw" class="w-6 h-6"></i>
+                            <span class="font-bold">틀린 문제 다시 풀기</span>
+                        </button>
+                        <button 
+                            onclick="Actions.resetAll()"
+                            class="p-4 rounded-xl border-2 border-slate-100 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:border-slate-200 transition-colors flex flex-col items-center justify-center gap-2"
+                        >
+                            <i data-lucide="book-open" class="w-6 h-6"></i>
+                            <span class="font-bold">처음으로 돌아가기</span>
+                        </button>
+                    </div>
+
+                    <div class="text-left">
+                        <h3 class="font-bold text-slate-700 mb-4 flex items-center gap-2">
+                            <i data-lucide="alert-circle" class="w-5 h-5 text-slate-400"></i>
+                            결과 상세 및 채점 수정
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-4">주관식 문제는 결과 화면에서도 O/X 버튼을 눌러 점수를 수정할 수 있습니다.</p>
+                        <div class="space-y-3">
+                            ${detailsHtml}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // --- Main Render Function ---
+    function render() {
+        const app = document.getElementById('app');
+        if (state.currentStep === 'selection') {
+            app.innerHTML = renderSelection();
+        } else if (state.currentStep === 'quiz') {
+            app.innerHTML = renderQuiz();
+        } else if (state.currentStep === 'results') {
+            app.innerHTML = renderResults();
+        }
+        
+        // Re-initialize icons after DOM update
+        lucide.createIcons();
+    }
+
+    // --- Init ---
+    // Expose Actions to window for inline onclick handlers
+    window.Actions = Actions;
+    
+    // Initial Render
+    render();
+
+</script>
+</body>
+</html>
